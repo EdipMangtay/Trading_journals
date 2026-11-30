@@ -53,6 +53,9 @@ struct TradeDetailView: View {
                                         .padding(.horizontal, 9).padding(.vertical, 5)
                                         .background(dirColor.opacity(0.11), in: Capsule())
                                         .overlay(Capsule().strokeBorder(dirColor.opacity(0.24)))
+                                    if t.isBreakevenOutcome {
+                                        Badge(text: "BE · BAŞABAŞ", color: Palette.cyan)
+                                    }
                                     if !t.grade.isEmpty {
                                         Badge(text: t.grade, color: t.grade == "A+" ? Palette.mint : Palette.blue)
                                     }
@@ -80,9 +83,9 @@ struct TradeDetailView: View {
                             }
                             Spacer(minLength: 0)
                             VStack(alignment: .trailing, spacing: 8) {
-                                Text(L10n.text("Net PnL")).font(.system(size: 10, weight: .semibold, design: .monospaced)).tracking(1).foregroundStyle(Palette.muted)
-                                Text(Format.money(t.netPnL, currency: store.currency(for: t.id))).font(.system(size: 34, weight: .semibold, design: .rounded)).tracking(-1).monospacedDigit().foregroundStyle(Palette.outcome(t.netPnL)).lineLimit(1).minimumScaleFactor(0.7)
-                                Text(Format.r(t.rMultiple)).font(.system(size: 19, weight: .medium, design: .rounded)).monospacedDigit().foregroundStyle(Palette.outcome(t.rMultiple ?? 0))
+                                Text(t.isBreakevenOutcome ? "BAŞABAŞ (BE)" : L10n.text("Net PnL")).font(.system(size: 10, weight: .semibold, design: .monospaced)).tracking(1).foregroundStyle(t.isBreakevenOutcome ? Palette.cyan : Palette.muted)
+                                Text(Format.money(t.netPnL, currency: store.currency(for: t.id))).font(.system(size: 34, weight: .semibold, design: .rounded)).tracking(-1).monospacedDigit().foregroundStyle(t.isBreakevenOutcome ? Palette.cyan : Palette.outcome(t.netPnL)).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(t.isBreakevenOutcome ? "BE · \(Format.r(t.rMultiple ?? 0))" : Format.r(t.rMultiple)).font(.system(size: 19, weight: .medium, design: .rounded)).monospacedDigit().foregroundStyle(t.isBreakevenOutcome ? Palette.cyan : Palette.outcome(t.rMultiple ?? 0))
                             }.padding(.top, 4)
                         }
                         .padding(22)

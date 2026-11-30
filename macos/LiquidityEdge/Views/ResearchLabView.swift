@@ -162,7 +162,9 @@ struct ResearchLabView: View {
             HStack(spacing: 0) {
                 TerminalMetric(title: "FİLTRELENEN İŞLEM", value: "n = \(performance.count)")
                 labDivider
-                TerminalMetric(title: "KAZANMA ORANI", value: Format.percent(performance.winRate))
+                TerminalMetric(title: "KAZANMA ORANI", value: Format.percent(performance.winRate), subtitle: "\(performance.wins)W · \(performance.losses)L · \(performance.breakevens)BE")
+                labDivider
+                TerminalMetric(title: "BE ORANI", value: Format.percent(performance.breakevenRate), color: Palette.cyan, subtitle: "\(performance.breakevens) başabaş")
                 labDivider
                 TerminalMetric(title: "ORTALAMA R", value: Format.r(performance.averageR), color: Palette.outcome(performance.averageR ?? 0))
                 labDivider

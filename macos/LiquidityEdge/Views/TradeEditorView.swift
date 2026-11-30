@@ -171,10 +171,10 @@ struct TradeEditorView: View {
                 Text("Net:").font(.system(size: 10)).foregroundStyle(Palette.muted)
                 Text(Format.money(t.netPnL, currency: activeAccount.currency))
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Palette.outcome(t.netPnL))
-                Text(Format.r(t.rMultiple))
+                    .foregroundStyle(t.isBreakevenOutcome ? Palette.cyan : Palette.outcome(t.netPnL))
+                Text(t.isBreakevenOutcome ? "BE (\(Format.r(t.rMultiple ?? 0)))" : Format.r(t.rMultiple))
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Palette.outcome(t.rMultiple ?? 0))
+                    .foregroundStyle(t.isBreakevenOutcome ? Palette.cyan : Palette.outcome(t.rMultiple ?? 0))
             }
 
             if let rr = t.plannedRR {
@@ -433,8 +433,57 @@ struct TradeEditorView: View {
                 }
             }
 
-            Panel(title: "02 / SONUÇ, RİSK & FİYATLAR", subtitle: "Hızlı R seçimi, otomatik Net PnL ve Planned RR hesaplayıcı") {
+            Panel(title: "02 / SONUÇ, RİSK & FİYATLAR", subtitle: "Win / BE / Loss seçimi, hızlı R, otomatik Net PnL ve Planned RR hesaplayıcı") {
                 VStack(alignment: .leading, spacing: 16) {
+                    // Explicit 3-way Outcome Selector (Win / BE / Loss)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
+                            promptLabel("İşlem sonucu (Win / BE / Loss)")
+                            Spacer()
+                            if draft.record.isBreakevenOutcome {
+                                Badge(text: "BE · WIN / LOSS SAYILMAZ", color: Palette.cyan)
+                            }
+                        }
+                        HStack(spacing: 10) {
+                            ForEach(TradeOutcome.allCases) { item in
+                                let isSelected = draft.outcome == item
+                                let tint: Color = item == .win ? Palette.mint : item == .breakeven ? Palette.cyan : Palette.red
+                                let icon: String = item == .win ? "arrow.up.right.circle.fill" : item == .breakeven ? "equal.circle.fill" : "arrow.down.right.circle.fill"
+                                Button {
+                                    draft.applyOutcome(item)
+                                    if animate { EdgeHaptics.selection() }
+                                } label: {
+                                    HStack(spacing: 7) {
+                                        Image(systemName: icon)
+                                            .font(.system(size: 13, weight: .semibold))
+                                        Text(item.rawValue)
+                                            .font(.system(size: 12, weight: .semibold))
+                                    }
+                                    .foregroundStyle(isSelected ? tint : Palette.muted)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 9)
+                                    .background(isSelected ? tint.opacity(0.14) : Palette.field.opacity(0.55), in: RoundedRectangle(cornerRadius: 10))
+                                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(isSelected ? tint.opacity(0.55) : Palette.line.opacity(0.75), lineWidth: isSelected ? 1.3 : 0.9))
+                                    .contentShape(RoundedRectangle(cornerRadius: 10))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        if draft.record.isBreakeven {
+                            HStack(spacing: 8) {
+                                Image(systemName: "equal.circle.fill").foregroundStyle(Palette.cyan)
+                                Text("Başabaş (BE) olarak işaretlendi — Win veya Loss sayılmaz, ayrı BE oranında tutulur. Komisyon veya küçük slippage girsen bile işlem BE olarak kalır.")
+                                    .font(.system(size: 10.5))
+                                    .foregroundStyle(Palette.cyan)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Palette.cyan.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+                            .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Palette.cyan.opacity(0.24), lineWidth: 0.8))
+                        }
+                    }
+
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 14)], spacing: 14) {
                         numberField("Gross PnL (\(activeAccount.currency))", value: $draft.record.grossPnL)
                         numberField("Fees / Komisyon", value: $draft.record.fees)
@@ -464,9 +513,18 @@ struct TradeEditorView: View {
                         HStack(spacing: 6) {
                             Text("Hızlı R:").font(.system(size: 10, weight: .medium)).foregroundStyle(Palette.muted)
                             ForEach([-1.0, -0.5, 0.0, 1.0, 2.0, 3.0], id: \.self) { r in
-                                let label = r == 0 ? "BE" : (r > 0 ? "+\(Int(r))R" : "\(Format.number(r, digits: r == -0.5 ? 1 : 0))R")
-                                rawChip(label, selected: draft.record.rMultiple == r, tint: Palette.outcome(r)) {
-                                    if draft.record.rMultiple == r {
+                                let isBEChip = (r == 0)
+                                let label = isBEChip ? "BE" : (r > 0 ? "+\(Int(r))R" : "\(Format.number(r, digits: r == -0.5 ? 1 : 0))R")
+                                let isChipSelected = isBEChip ? draft.record.isBreakevenOutcome : (!draft.record.isBreakeven && draft.record.rMultiple == r)
+                                rawChip(label, selected: isChipSelected, tint: isBEChip ? Palette.cyan : Palette.outcome(r)) {
+                                    if isBEChip {
+                                        if draft.record.isBreakeven {
+                                            draft.record.isBreakeven = false
+                                            draft.record.rMultiple = nil
+                                        } else {
+                                            draft.applyOutcome(.breakeven)
+                                        }
+                                    } else if draft.record.rMultiple == r {
                                         draft.record.rMultiple = nil
                                     } else {
                                         draft.applyRMultiple(r)

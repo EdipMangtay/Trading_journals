@@ -2,14 +2,17 @@ import Foundation
 import Accelerate
 
 struct Performance: Equatable {
-    var count = 0, wins = 0, losses = 0, rCount = 0
+    var count = 0, wins = 0, losses = 0, breakevens = 0, rCount = 0
     var netPnL = 0.0, totalR = 0.0, grossProfit = 0.0, grossLoss = 0.0
     var averageWinner = 0.0, averageLoser = 0.0, averageWinningR: Double?
     var bestTrade = 0.0, worstTrade = 0.0, maxDrawdown = 0.0
     var currentWinStreak = 0, currentLossStreak = 0, longestWinStreak = 0, longestLossStreak = 0
     var compliance = 0.0, executionScore = 0.0, aPlusWinRate: Double?, averageDuration: Double?
+    var decidedCount: Int { wins + losses }
     var winRate: Double { count > 0 ? Double(wins) / Double(count) * 100 : 0 }
     var lossRate: Double { count > 0 ? Double(losses) / Double(count) * 100 : 0 }
+    var breakevenRate: Double { count > 0 ? Double(breakevens) / Double(count) * 100 : 0 }
+    var decidedWinRate: Double { decidedCount > 0 ? Double(wins) / Double(decidedCount) * 100 : 0 }
     var profitFactor: Double? { grossLoss > 0 ? grossProfit / grossLoss : nil }
     var expectancy: Double { count > 0 ? netPnL / Double(count) : 0 }
     var averageR: Double? { rCount > 0 ? totalR / Double(rCount) : nil }
@@ -121,7 +124,7 @@ enum AnalyticsEngine {
     /// Zero-allocation in-place accumulator for pre-sorted TradeRecord streams.
     /// Eliminates copying ~500-byte TradeRecord structs into intermediate bucket arrays.
     private struct PerformanceAccumulator {
-        var count = 0, wins = 0, losses = 0, rCount = 0
+        var count = 0, wins = 0, losses = 0, breakevens = 0, rCount = 0
         var netPnL = 0.0, totalR = 0.0, grossProfit = 0.0, grossLoss = 0.0
         var best = -Double.infinity, worst = Double.infinity, maxDrawdown = 0.0
         var equity = 0.0, peak = 0.0
@@ -138,15 +141,16 @@ enum AnalyticsEngine {
             netPnL += n
             if n > best { best = n }
             if n < worst { worst = n }
-            if n >= 0.005 {
+            if t.isBreakevenOutcome {
+                breakevens += 1
+                currentWinStreak = 0; currentLossStreak = 0
+            } else if t.isWin {
                 wins += 1; grossProfit += n
                 currentWinStreak += 1; currentLossStreak = 0
                 if let r = t.rMultiple { winRSum += r; winRCount += 1 }
-            } else if n <= -0.005 {
+            } else {
                 losses += 1; grossLoss += abs(n)
                 currentLossStreak += 1; currentWinStreak = 0
-            } else {
-                currentWinStreak = 0; currentLossStreak = 0
             }
             if currentWinStreak > longestWinStreak { longestWinStreak = currentWinStreak }
             if currentLossStreak > longestLossStreak { longestLossStreak = currentLossStreak }
@@ -160,14 +164,14 @@ enum AnalyticsEngine {
             if let duration = t.duration, duration >= 0 { durationSum += duration; durationCount += 1 }
             if t.grade == "A+" {
                 aPlusCount += 1
-                if n >= 0.005 { aPlusWins += 1 }
+                if t.isWin { aPlusWins += 1 }
             }
         }
 
         func build() -> Performance {
             guard count > 0 else { return Performance() }
             var p = Performance()
-            p.count = count; p.wins = wins; p.losses = losses; p.rCount = rCount
+            p.count = count; p.wins = wins; p.losses = losses; p.breakevens = breakevens; p.rCount = rCount
             p.netPnL = netPnL; p.totalR = totalR; p.grossProfit = grossProfit; p.grossLoss = grossLoss
             p.averageWinner = wins > 0 ? grossProfit / Double(wins) : 0
             p.averageLoser = losses > 0 ? -grossLoss / Double(losses) : 0
@@ -204,7 +208,7 @@ enum AnalyticsEngine {
         for (index, t) in sorted.enumerated() {
             equity += t.netPnL; r += t.rMultiple ?? 0
             if equity > peak { peak = equity }
-            let isWin = t.netPnL >= 0.005
+            let isWin = t.isWin
             if windowCount == 20 {
                 if ring[ringHead] { windowWins -= 1 }
             } else {

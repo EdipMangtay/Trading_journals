@@ -64,9 +64,10 @@ struct AnalyticsView: View {
                 else {
                     if mode == .statistics { MetricsGrid(performance: p, currency: store.accountCurrency) }
                     if mode != .statistics {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4), spacing: 14) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 5), spacing: 14) {
                             MetricCard(title: "Sample", value: "n = \(p.count)", footnote: "Filtreye uyan işlem sayısı")
-                            MetricCard(title: "Win rate", value: Format.percent(p.winRate), footnote: "\(p.wins) kazançlı · \(p.losses) zararlı işlem")
+                            MetricCard(title: "Win rate", value: Format.percent(p.winRate), footnote: "\(p.wins)W · \(p.losses)L · \(p.breakevens)BE")
+                            MetricCard(title: "BE rate", value: Format.percent(p.breakevenRate), footnote: "\(p.breakevens) BE · Hariç WR \(Format.percent(p.decidedWinRate))", color: Palette.cyan)
                             MetricCard(title: "Expectancy", value: Format.r(p.averageR), footnote: "R kaydedilen işlemlerin ortalaması", color: Palette.outcome(p.averageR ?? 0))
                             MetricCard(title: "Compliance", value: Format.percent(p.compliance), footnote: "İşlem planına tam uyum")
                         }.edgeEntrance(delay: 0.03)
@@ -269,26 +270,27 @@ struct AnalyticsView: View {
 struct GroupMetricsTable: View {
     var groups: [MetricGroup]
     var currency: String
-    private let widths: [CGFloat] = [190, 44, 80, 90, 120, 120, 60]
+    private let widths: [CGFloat] = [180, 42, 72, 68, 84, 114, 110, 56]
     var body: some View {
         ScrollView(.horizontal) {
             VStack(spacing: 0) {
-                HStack(spacing: 14) {
-                    ForEach(Array(["COHORT", "N", "WR", "AVG R", "NET PNL", "EXPECTANCY", "PF"].enumerated()), id: \.offset) { index, label in
+                HStack(spacing: 12) {
+                    ForEach(Array(["COHORT", "N", "WR", "BE %", "AVG R", "NET PNL", "EXPECTANCY", "PF"].enumerated()), id: \.offset) { index, label in
                         Text(L10n.text(label)).font(.system(size: 9, weight: .medium, design: .monospaced)).foregroundStyle(Palette.muted)
                             .frame(width: widths[index], alignment: index == 0 ? .leading : .trailing)
                     }
                 }.padding(.horizontal, 12).padding(.vertical, 12).background(Palette.raised.opacity(0.7))
                 ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                     let performance = group.performance
-                    HStack(spacing: 14) {
+                    HStack(spacing: 12) {
                         Text(group.name).fontWeight(.medium).frame(width: widths[0], alignment: .leading).lineLimit(2)
                         Text(performance.count.description).foregroundStyle(Palette.muted).frame(width: widths[1], alignment: .trailing)
                         Text(Format.percent(performance.winRate)).frame(width: widths[2], alignment: .trailing)
-                        Text(Format.r(performance.averageR)).foregroundStyle(Palette.outcome(performance.averageR ?? 0)).frame(width: widths[3], alignment: .trailing)
-                        Text(Format.money(performance.netPnL, currency: currency)).foregroundStyle(Palette.outcome(performance.netPnL)).frame(width: widths[4], alignment: .trailing)
-                        Text(Format.money(performance.expectancy, currency: currency)).frame(width: widths[5], alignment: .trailing)
-                        Text(Format.factor(performance)).frame(width: widths[6], alignment: .trailing)
+                        Text(Format.percent(performance.breakevenRate)).foregroundStyle(performance.breakevens > 0 ? Palette.cyan : Palette.muted).frame(width: widths[3], alignment: .trailing)
+                        Text(Format.r(performance.averageR)).foregroundStyle(Palette.outcome(performance.averageR ?? 0)).frame(width: widths[4], alignment: .trailing)
+                        Text(Format.money(performance.netPnL, currency: currency)).foregroundStyle(Palette.outcome(performance.netPnL)).frame(width: widths[5], alignment: .trailing)
+                        Text(Format.money(performance.expectancy, currency: currency)).frame(width: widths[6], alignment: .trailing)
+                        Text(Format.factor(performance)).frame(width: widths[7], alignment: .trailing)
                     }
                     .font(.system(size: 11)).monospacedDigit().textSelection(.enabled)
                     .padding(.horizontal, 12).padding(.vertical, 13)

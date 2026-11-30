@@ -1,9 +1,10 @@
-# Liquidity Edge v6.3.2 — Native macOS Sürümü
+# Liquidity Edge v6.4.0 — Native macOS Sürümü
 
 Apple Silicon ve Intel işlemcili tüm macOS 14+ bilgisayarlar için yerel **Swift, SwiftUI, SwiftData, Accelerate, PDFKit ve Swift Charts** uygulaması (%100 cihaz içi, bulutsuz ve sıfır görüntü işleme/OCR).
 
-## v6.3.2 Yenilikleri
+## v6.4.0 Yenilikleri
 
+- **Özel Başabaş (`BE`) İşlem Girişi & Ayrı `BE Oranı` Takibi:** İşlem editöründe (`TradeEditorView`) tek tıkla 3'lü **Kazanç (Win) / Başabaş (BE) / Zarar (Loss)** seçici ve `Hızlı R: BE` entegrasyonu. `BE` işaretlenen işlemler (komisyon veya küçük slippage içerse bile) **Win veya Loss sayılmaz**, `averageWinner` / `averageLoser` ortalamalarını ve Tilt zarar serisini bozmaz; Dashboard, İşlemler (`BE` filtresi ve rozeti), Analizler (`BE %` sütunu & grafik), Strateji Defteri, Araştırma Laboratuvarı, Takvim, Değerlendirmeler, Cihaz İçi AI Otopsisi ve Kurumsal PDF Karnesi genelinde ayrı **`BE Oranı`** ve **`BE Hariç WR`** olarak takip edilir.
 - **Ultra Cihaz İçi AI & ML Motoru (`EdgeMLEngine`):** Zaman sönümlü `L2 Logistic Regression` + `L2 Ridge Regression` + `Empirical Bayes` karması, çok çekirdekli paralel kronolojik **Walk-Forward ROC-AUC / Brier Skill** doğrulaması, **CUSUM & EWMA Piyasa Rejimi & Risk Çarpanı (`1.10x` / `1.00x` / `0.75x` / `0.50x`)**, **AI Filtre Karşı-Olgusal Sermaye Simülatörü**, `vDSP` hızlandırmalı kosinüs benzerlikli **`k-NN` İşlem Otopsisi**, **Quarter-Kelly Risk Planlayıcı**, 10 niyetli **AI İşlem Koçu (`⌘K` & ML Keşif)** ve `< 0.1 ms` 64-bit `FNV-1a` imza önbelleği.
 - **Tek Tıkla Kurumsal PDF Performans Karnesi (`PDFReportService` / `PDFKit`):** `ReviewsView` (Günlük/Haftalık/Aylık değerlendirmeler) ve `AnalyticsView` (Analizler/Strateji/İstatistikler) içinden vektörel Equity eğrisi, Disiplin Notu (`S+`–`D`), AI Rejim/Walk-Forward telemetrisi, en güçlü kurulumlar, seans dağılımı ve kural ihlali maliyetiyle 2 sayfalık kurumsal A4 PDF raporu dışa aktarımı.
 - **macOS Üst Menü Çubuğu Canlı Killzone & AI Rejim Asistanı (`MenuBarController` / `KillzoneClockEngine`):** Yerel AppKit `NSStatusBar` + `NSPopover` mimarisiyle uygulama arka plandayken dahi canlı Killzone geri sayımı, 18:00 NY True Day bazlı Çeyreklik Faz (`6S`, `90DK`, `22.5DK` Q1–Q4), aktif AI Rejim & Risk Çarpanı, anlık bugünkü plana hızlı not ekleme ve tek tıkla kısayollar.

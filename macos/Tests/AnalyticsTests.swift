@@ -14,6 +14,7 @@ final class AnalyticsTests: XCTestCase {
         let data = [trade(-100, r: -1), feeTrade, trade(-50, r: -0.5, day: 2), trade(0, r: 0, day: 3)]
         let p = AnalyticsEngine.performance(data)
         XCTAssertEqual(p.netPnL, 50); XCTAssertEqual(p.totalR, 0.5); XCTAssertEqual(p.winRate, 25); XCTAssertEqual(p.lossRate, 50)
+        XCTAssertEqual(p.breakevens, 1); XCTAssertEqual(p.breakevenRate, 25); XCTAssertEqual(p.decidedCount, 3); XCTAssertEqual(p.decidedWinRate, 100.0 / 3.0, accuracy: 0.0001)
         XCTAssertEqual(p.profitFactor!, 200 / 150, accuracy: 0.00001); XCTAssertEqual(p.expectancy, 12.5); XCTAssertEqual(p.averageR!, 0.125)
         XCTAssertEqual(p.averageWinner, 200); XCTAssertEqual(p.averageLoser, -75); XCTAssertEqual(p.maxDrawdown, 100)
         XCTAssertEqual(p.recoveryFactor!, 0.5); XCTAssertEqual(p.currentLossStreak, 0)
@@ -80,7 +81,60 @@ final class AnalyticsTests: XCTestCase {
             let t = trade(value), p = AnalyticsEngine.performance([trade(value)])
             XCTAssertEqual(p.wins == 1, t.classification == .validWinner)
             XCTAssertEqual(p.losses == 1, t.classification == .validLoser)
+            XCTAssertEqual(p.breakevens == 1, t.classification == .breakeven)
         }
+    }
+    func testExplicitBreakevenExcludedFromWinsLossesAndTracksBERate() throws {
+        var beWithFee = trade(0, r: 0, day: 1); beWithFee.fees = 5; beWithFee.isBreakeven = true
+        var beWithSlippage = trade(6, r: 0, day: 2); beWithSlippage.fees = 2; beWithSlippage.isBreakeven = true
+        let w1 = trade(200, r: 2, day: 3)
+        let w2 = trade(100, r: 1, day: 4)
+        let l1 = trade(-100, r: -1, day: 5)
+
+        // BE trades with small fees/slippage must NEVER classify as Win or Loss
+        XCTAssertTrue(beWithFee.isBreakevenOutcome)
+        XCTAssertFalse(beWithFee.isWin)
+        XCTAssertFalse(beWithFee.isLoss)
+        XCTAssertEqual(beWithFee.classification, .breakeven)
+
+        XCTAssertTrue(beWithSlippage.isBreakevenOutcome)
+        XCTAssertFalse(beWithSlippage.isWin)
+        XCTAssertFalse(beWithSlippage.isLoss)
+        XCTAssertEqual(beWithSlippage.classification, .breakeven)
+
+        let p = AnalyticsEngine.performance([beWithFee, beWithSlippage, w1, w2, l1])
+        XCTAssertEqual(p.count, 5)
+        XCTAssertEqual(p.wins, 2)
+        XCTAssertEqual(p.losses, 1)
+        XCTAssertEqual(p.breakevens, 2)
+        XCTAssertEqual(p.winRate, 40.0, accuracy: 0.0001)
+        XCTAssertEqual(p.lossRate, 20.0, accuracy: 0.0001)
+        XCTAssertEqual(p.breakevenRate, 40.0, accuracy: 0.0001)
+        XCTAssertEqual(p.winRate + p.lossRate + p.breakevenRate, 100.0, accuracy: 0.0001)
+        XCTAssertEqual(p.decidedCount, 3)
+        XCTAssertEqual(p.decidedWinRate, 200.0 / 3.0, accuracy: 0.0001)
+        // BE fees/slippage stay in exact account netPnL but do NOT pollute averageWinner/averageLoser
+        XCTAssertEqual(p.netPnL, 199.0, accuracy: 0.0001)
+        XCTAssertEqual(p.averageWinner, 150.0, accuracy: 0.0001)
+        XCTAssertEqual(p.averageLoser, -100.0, accuracy: 0.0001)
+
+        // Search queries separate BE cleanly from winner/loser
+        XCTAssertTrue(TradeSearch.matches(beWithFee, query: "BE"))
+        XCTAssertTrue(TradeSearch.matches(beWithFee, query: "breakeven"))
+        XCTAssertTrue(TradeSearch.matches(beWithFee, query: "başabaş"))
+        XCTAssertFalse(TradeSearch.matches(beWithFee, query: "loser"))
+        XCTAssertFalse(TradeSearch.matches(beWithFee, query: "zarar"))
+        XCTAssertFalse(TradeSearch.matches(beWithSlippage, query: "winner"))
+        XCTAssertFalse(TradeSearch.matches(beWithSlippage, query: "kazanç"))
+
+        // CSV round-trip preserves explicit isBreakeven flag
+        let csv = try CSVCodec.export([beWithFee, beWithSlippage])
+        let decoded = try CSVCodec.decode(csv)
+        XCTAssertEqual(decoded.count, 2)
+        XCTAssertTrue(decoded[0].isBreakeven)
+        XCTAssertTrue(decoded[1].isBreakeven)
+        XCTAssertEqual(decoded[0].classification, .breakeven)
+        XCTAssertEqual(decoded[1].classification, .breakeven)
     }
     func testDateFiltersUseConfiguredTimeZone() {
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "America/New_York")!

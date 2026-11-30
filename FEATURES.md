@@ -1,4 +1,4 @@
-# Liquidity Edge v6.3.2 — macOS Feature Overview
+# Liquidity Edge v6.4.0 — macOS Feature Overview
 
 Liquidity Edge is a native macOS 14+ trading journal built exclusively with Swift, SwiftUI, SwiftData, Swift Charts, Accelerate, PDFKit, and AppKit.
 

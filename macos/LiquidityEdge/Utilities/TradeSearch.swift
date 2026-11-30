@@ -38,6 +38,7 @@ enum TradeSearch {
         fnv1aMix(&h, trade.notes.thesis)
         fnv1aMix(&h, trade.notes.lesson)
         fnv1aMix(&h, trade.classification.rawValue)
+        fnv1aMix(&h, trade.isBreakeven ? "be" : "nb")
         for item in trade.tags { fnv1aMix(&h, item) }
         for item in trade.brokenRules { fnv1aMix(&h, item) }
         for item in trade.confirmations { fnv1aMix(&h, item) }
@@ -76,6 +77,7 @@ enum TradeSearch {
         parts.append(trade.notes.lesson)
         parts.append(trade.classification.rawValue)
         parts.append(L10n.text(trade.classification.rawValue))
+        if trade.isBreakevenOutcome { parts.append("breakeven be basabas başabaş") }
         parts.append(contentsOf: trade.tags)
         for item in trade.brokenRules { parts.append(item); parts.append(L10n.text(item)) }
         for item in trade.confirmations { parts.append(item); parts.append(L10n.text(item)) }
@@ -115,8 +117,11 @@ enum TradeSearch {
         SpecialPhrase(tokens: ["tsmo", "yok"]) { !$0.hasTSMO },
         SpecialPhrase(tokens: ["kuralli"]) { $0.compliant },
         SpecialPhrase(tokens: ["kuralsiz"]) { !$0.compliant },
-        SpecialPhrase(tokens: ["kazanc"]) { $0.netPnL >= 0.005 },
-        SpecialPhrase(tokens: ["zarar"]) { $0.netPnL <= -0.005 },
+        SpecialPhrase(tokens: ["breakeven"]) { $0.isBreakevenOutcome },
+        SpecialPhrase(tokens: ["basabas"]) { $0.isBreakevenOutcome },
+        SpecialPhrase(tokens: ["be"]) { $0.isBreakevenOutcome },
+        SpecialPhrase(tokens: ["kazanc"]) { $0.isWin },
+        SpecialPhrase(tokens: ["zarar"]) { $0.isLoss },
         SpecialPhrase(tokens: ["invalid", "winner"]) { $0.classification == .invalidWinner },
         SpecialPhrase(tokens: ["invalid", "loser"]) { $0.classification == .invalidLoser },
         SpecialPhrase(tokens: ["valid", "winner"]) { $0.classification == .validWinner },
@@ -129,8 +134,8 @@ enum TradeSearch {
         SpecialPhrase(tokens: ["crt"]) { $0.hasCRT },
         SpecialPhrase(tokens: ["qt"]) { $0.qt.enabled },
         SpecialPhrase(tokens: ["mmxm"]) { $0.mmxm.model != "None" },
-        SpecialPhrase(tokens: ["loser"]) { $0.netPnL <= -0.005 },
-        SpecialPhrase(tokens: ["winner"]) { $0.netPnL >= 0.005 }
+        SpecialPhrase(tokens: ["loser"]) { $0.isLoss },
+        SpecialPhrase(tokens: ["winner"]) { $0.isWin }
     ]
 
     struct PreparedQuery {

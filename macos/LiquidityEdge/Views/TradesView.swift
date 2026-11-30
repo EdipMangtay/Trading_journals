@@ -32,6 +32,14 @@ struct TradeRows: View {
                                         .foregroundStyle(dirColor)
                                         .padding(.horizontal, 5).padding(.vertical, 2)
                                         .background(dirColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 4))
+                                    if trade.isBreakevenOutcome {
+                                        Text(verbatim: "BE")
+                                            .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(Palette.cyan)
+                                            .padding(.horizontal, 5).padding(.vertical, 2)
+                                            .background(Palette.cyan.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+                                            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.cyan.opacity(0.32), lineWidth: 0.7))
+                                    }
                                     if !trade.grade.isEmpty {
                                         let gradeColor: Color = (trade.grade == "A+" || trade.grade == "A") ? Palette.mint : trade.grade == "B" ? Palette.blue : Palette.amber
                                         Text(verbatim: trade.grade)
@@ -58,8 +66,8 @@ struct TradeRows: View {
                                     .font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(1).help(subtitleText)
                             }.frame(maxWidth: .infinity, alignment: .leading)
                             Badge(text: trade.classification.rawValue, color: Palette.classification(trade.classification)).frame(width: 150)
-                            Text(Format.money(trade.netPnL, currency: store.currency(for: trade.id))).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(Palette.outcome(trade.netPnL)).frame(width: 110, alignment: .trailing).lineLimit(1).minimumScaleFactor(0.75)
-                            Text(Format.r(trade.rMultiple)).font(.system(size: 12, weight: .medium, design: .monospaced)).foregroundStyle(Palette.outcome(trade.rMultiple ?? 0)).frame(width: 70, alignment: .trailing).lineLimit(1).minimumScaleFactor(0.75)
+                            Text(Format.money(trade.netPnL, currency: store.currency(for: trade.id))).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(trade.isBreakevenOutcome ? Palette.cyan : Palette.outcome(trade.netPnL)).frame(width: 110, alignment: .trailing).lineLimit(1).minimumScaleFactor(0.75)
+                            Text(trade.isBreakevenOutcome ? "BE" : Format.r(trade.rMultiple)).font(.system(size: 12, weight: .medium, design: .monospaced)).foregroundStyle(trade.isBreakevenOutcome ? Palette.cyan : Palette.outcome(trade.rMultiple ?? 0)).frame(width: 70, alignment: .trailing).lineLimit(1).minimumScaleFactor(0.75)
                             Image(systemName: "chevron.right").font(.system(size: 9, weight: .medium)).foregroundStyle(Palette.muted.opacity(0.5)).frame(width: 10)
                         }.monospacedDigit().padding(.vertical, 13).contentShape(Rectangle())
                     }
@@ -168,8 +176,9 @@ struct TradesView: View {
     private var visible: [TradeRecord] {
         let matches = filter.apply(store.scopedTrades, calendar: store.preferences.calendar).filter { trade in
             switch outcome {
-            case "Kazanç": return trade.netPnL >= 0.005
-            case "Zarar": return trade.netPnL <= -0.005
+            case "Kazanç": return trade.isWin
+            case "BE": return trade.isBreakevenOutcome
+            case "Zarar": return trade.isLoss
             case "Kurallı": return trade.compliant
             default: return true
             }
@@ -195,7 +204,7 @@ struct TradesView: View {
                 }
                 FilterBar(allTrades: store.scopedTrades, calendar: store.preferences.calendar, filter: $filter)
                 HStack {
-                    SegmentedTabs(options: ["Tümü", "Kazanç", "Zarar", "Kurallı"], selection: $outcome, title: { $0 })
+                    SegmentedTabs(options: ["Tümü", "Kazanç", "BE", "Zarar", "Kurallı"], selection: $outcome, title: { $0 })
                     Spacer(minLength: 12)
                     Picker(L10n.text("Sort"), selection: $sort) { ForEach(["Newest", "Oldest", "Best R", "Best PnL"], id: \.self) { Text(L10n.text($0)).tag($0) } }.frame(width: 190)
                 }
@@ -212,6 +221,7 @@ struct TradesView: View {
                         tradeStatPill("NET", Format.money(performance.netPnL, currency: store.accountCurrency), color: Palette.outcome(performance.netPnL))
                         tradeStatPill("ORT. R", Format.r(performance.averageR), color: Palette.outcome(performance.averageR ?? 0))
                         tradeStatPill("WR", Format.percent(performance.winRate), color: Palette.ink)
+                        tradeStatPill("BE", Format.percent(performance.breakevenRate), color: Palette.cyan)
                         tradeStatPill("UYUM", Format.percent(performance.compliance), color: performance.compliance >= 80 ? Palette.mint : Palette.amber)
                     }
                     .padding(.horizontal, 16).padding(.vertical, 10)

@@ -55,6 +55,7 @@ enum CSVCodec {
             t.fees = Double(d["fees"] ?? "") ?? 0; t.rMultiple = Double(d["r_multiple"] ?? ""); t.riskDollars = Double(d["risk_dollars"] ?? "")
             t.direction = d["direction"] ?? "Long"; t.session = d["session"] ?? "NY AM"; t.setupName = d["setup"] ?? "Unassigned"; t.grade = d["grade"] ?? "B"
             t.followsPlan = d["follows_plan"]?.lowercased() != "false"
+            t.isBreakeven = d["classification"]?.uppercased() == "BREAKEVEN" || d["is_breakeven"]?.lowercased() == "true"
             t.brokenRules = (d["broken_rules"] ?? "").components(separatedBy: " | ").filter { !$0.isEmpty }; t.notes.thesis = d["notes"] ?? ""
             return t
         }

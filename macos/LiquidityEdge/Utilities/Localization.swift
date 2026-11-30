@@ -161,6 +161,8 @@ enum L10n {
         "Rule compliance": "Kurallara uyum",
         "Total trades": "Toplam işlem",
         "Loss rate": "Kaybetme oranı",
+        "BE rate": "BE oranı",
+        "Win rate (excl. BE)": "BE hariç kazanma oranı",
         "Recovery factor": "Toparlanma faktörü",
         "Realized payoff ratio": "Gerçekleşen kazanç/zarar oranı",
         "Average duration": "Ortalama süre",

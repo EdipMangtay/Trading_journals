@@ -107,6 +107,7 @@ struct TradeRecord: Codable, Identifiable, Hashable {
     var setupName = "Unassigned"
     var entryPrice: Double?, stopLoss: Double?, takeProfit: Double?, exitPrice: Double?, positionSize: Double?
     var riskDollars: Double?, riskPercent: Double?, grossPnL = 0.0, fees = 0.0, rMultiple: Double?
+    var isBreakeven = false
     var bias = "Neutral", contextTimeframes: [String] = [], drawOnLiquidity = "", liquidityTaken: [String] = []
     var narrative = "", biasRelation = "Pro-Trend", newsDriver = "Clean"
     var sweepValid = false, htfAligned = false
@@ -120,7 +121,7 @@ struct TradeRecord: Codable, Identifiable, Hashable {
     enum CodingKeys: String, CodingKey {
         case id, date, exitDate, instrument, direction, session, setupID, setupName
         case entryPrice, stopLoss, takeProfit, exitPrice, positionSize
-        case riskDollars, riskPercent, grossPnL, fees, rMultiple
+        case riskDollars, riskPercent, grossPnL, fees, rMultiple, isBreakeven
         case bias, contextTimeframes, drawOnLiquidity, liquidityTaken
         case narrative, biasRelation, newsDriver
         case sweepValid, htfAligned, qt, mmxm, po3, ssmt, crt
@@ -150,6 +151,7 @@ struct TradeRecord: Codable, Identifiable, Hashable {
         grossPnL = try c.decodeIfPresent(Double.self, forKey: .grossPnL) ?? 0.0
         fees = try c.decodeIfPresent(Double.self, forKey: .fees) ?? 0.0
         rMultiple = try c.decodeIfPresent(Double.self, forKey: .rMultiple)
+        isBreakeven = try c.decodeIfPresent(Bool.self, forKey: .isBreakeven) ?? false
         bias = try c.decodeIfPresent(String.self, forKey: .bias) ?? "Neutral"
         contextTimeframes = try c.decodeIfPresent([String].self, forKey: .contextTimeframes) ?? []
         drawOnLiquidity = try c.decodeIfPresent(String.self, forKey: .drawOnLiquidity) ?? ""
@@ -177,6 +179,9 @@ struct TradeRecord: Codable, Identifiable, Hashable {
         tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
     }
     var netPnL: Double { grossPnL - fees }
+    var isBreakevenOutcome: Bool { isBreakeven || abs(netPnL) < 0.005 }
+    var isWin: Bool { !isBreakevenOutcome && netPnL >= 0.005 }
+    var isLoss: Bool { !isBreakevenOutcome && netPnL <= -0.005 }
     var compliant: Bool { followsPlan && brokenRules.isEmpty }
     var hasSSMT: Bool { ssmt.confirmation == "Yes" && ssmt.valid }
     var hasTSMO: Bool { tsmo == "Yes" && tsmoValid }
@@ -184,7 +189,7 @@ struct TradeRecord: Codable, Identifiable, Hashable {
     var hasQT: Bool { qt.enabled && qt.valid && qt.aligned }
     var hasMMXM: Bool { mmxm.model != "None" && mmxm.valid }
     var classification: Classification {
-        if abs(netPnL) < 0.005 { return .breakeven }
+        if isBreakevenOutcome { return .breakeven }
         return netPnL > 0 ? (compliant ? .validWinner : .invalidWinner) : (compliant ? .validLoser : .invalidLoser)
     }
     var plannedRR: Double? {

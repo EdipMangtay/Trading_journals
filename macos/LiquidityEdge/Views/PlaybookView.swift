@@ -107,9 +107,10 @@ struct PlaybookView: View {
                                     .buttonStyle(EdgeButtonStyle(prominent: false, compact: true)).help(L10n.text("Delete setup")).accessibilityLabel(L10n.text("Delete setup"))
                             }
                         }
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20, alignment: .leading), count: 5), alignment: .leading, spacing: 20) {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .leading), count: 6), alignment: .leading, spacing: 16) {
                             stat("SAMPLES", "\(p.count)", color: Palette.ink)
                             stat("WIN RATE", p.count == 0 ? "—" : Format.percent(p.winRate), color: p.winRate >= 50 ? Palette.mint : Palette.ink)
+                            stat("BE ORANI", p.count == 0 ? "—" : Format.percent(p.breakevenRate), color: p.breakevens > 0 ? Palette.cyan : Palette.muted)
                             stat("AVG R", Format.r(p.averageR), color: p.averageR.map(Palette.outcome) ?? Palette.muted)
                             stat("EXPECTANCY", p.count == 0 ? "—" : Format.money(p.expectancy, currency: store.accountCurrency), color: p.count == 0 ? Palette.muted : Palette.outcome(p.expectancy))
                             stat("COMPLIANCE", p.count == 0 ? "—" : Format.percent(p.compliance), color: p.count == 0 ? Palette.muted : (p.compliance >= 80 ? Palette.mint : Palette.amber))

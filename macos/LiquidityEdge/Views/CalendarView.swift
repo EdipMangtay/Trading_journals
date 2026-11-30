@@ -46,12 +46,12 @@ struct CalendarView: View {
                     MetricCard(
                         title: "Win rate",
                         value: p.count == 0 ? "—" : Format.percent(p.winRate),
-                        footnote: activeDays > 0 ? "\(greenDays) / \(activeDays) yeşil gün" : ""
+                        footnote: p.count > 0 ? "\(p.wins)W · \(p.losses)L · \(p.breakevens)BE (\(Format.percent(p.breakevenRate)) BE)" : ""
                     )
                     MetricCard(
                         title: "Trades",
                         value: p.count.description,
-                        footnote: activeDays > 0 ? "\(activeDays) aktif işlem günü" : ""
+                        footnote: activeDays > 0 ? "\(greenDays) / \(activeDays) yeşil gün" : ""
                     )
                 }.edgeEntrance(delay: 0.03)
                 Panel {

@@ -367,9 +367,9 @@ enum PDFReportService {
                 p.totalR > 0 ? cMint : p.totalR < 0 ? cRed : cInk
             ),
             (
-                "KAZANMA ORANI (WR)",
-                Format.percent(p.winRate),
-                "\(p.wins) Kazanç · \(p.losses) Kayıp · \(max(0, p.count - p.wins - p.losses)) BE",
+                "KAZANMA & BE ORANI",
+                "\(Format.percent(p.winRate))  ·  BE \(Format.percent(p.breakevenRate))",
+                "\(p.wins)W · \(p.losses)L · \(p.breakevens)BE (Hariç WR \(Format.percent(p.decidedWinRate)))",
                 p.winRate >= 50 ? cMint : cInk
             ),
             (
@@ -659,11 +659,12 @@ enum PDFReportService {
         ctx.fill(headerRect)
 
         let cols: [(String, CGFloat, CGFloat, NSTextAlignment)] = [
-            ("KURULUM / STRATEJİ", 12, 185, .left),
-            ("İŞLEM", 200, 44, .right),
-            ("WR %", 250, 56, .right),
-            ("ORT. R", 312, 62, .right),
-            ("NET K/Z", 380, 74, .right),
+            ("KURULUM / STRATEJİ", 12, 166, .left),
+            ("İŞLEM", 180, 38, .right),
+            ("WR %", 222, 48, .right),
+            ("BE %", 274, 46, .right),
+            ("ORT. R", 324, 54, .right),
+            ("NET K/Z", 382, 72, .right),
             ("UYUM %", 458, 50, .right)
         ]
         for col in cols {
@@ -682,12 +683,13 @@ enum PDFReportService {
                     ctx.restoreGState()
                 }
                 let p = group.performance
-                drawText(ctx, group.name, rect: CGRect(x: tableRect.minX + 12, y: rowY + 4, width: 185, height: 13), font: .systemFont(ofSize: 8.5, weight: .semibold), color: cInk)
-                drawText(ctx, "\(p.count)", rect: CGRect(x: tableRect.minX + 200, y: rowY + 4, width: 44, height: 13), font: .monospacedSystemFont(ofSize: 8.2, weight: .regular), color: cMuted, alignment: .right)
-                drawText(ctx, Format.percent(p.winRate), rect: CGRect(x: tableRect.minX + 250, y: rowY + 4, width: 56, height: 13), font: .monospacedSystemFont(ofSize: 8.2, weight: .medium), color: cInk, alignment: .right)
-                drawText(ctx, Format.r(p.averageR), rect: CGRect(x: tableRect.minX + 312, y: rowY + 4, width: 62, height: 13), font: .monospacedSystemFont(ofSize: 8.2, weight: .bold), color: (p.averageR ?? 0) >= 0 ? cMint : cRed, alignment: .right)
-                drawText(ctx, Format.money(p.netPnL, currency: currency), rect: CGRect(x: tableRect.minX + 380, y: rowY + 4, width: 74, height: 13), font: .monospacedSystemFont(ofSize: 8.2, weight: .semibold), color: p.netPnL >= 0 ? cMint : cRed, alignment: .right)
-                drawText(ctx, Format.percent(p.compliance), rect: CGRect(x: tableRect.minX + 458, y: rowY + 4, width: 50, height: 13), font: .monospacedSystemFont(ofSize: 8.2, weight: .regular), color: p.compliance >= 80 ? cMint : cAmber, alignment: .right)
+                drawText(ctx, group.name, rect: CGRect(x: tableRect.minX + 12, y: rowY + 4, width: 166, height: 13), font: .systemFont(ofSize: 8.4, weight: .semibold), color: cInk)
+                drawText(ctx, "\(p.count)", rect: CGRect(x: tableRect.minX + 180, y: rowY + 4, width: 38, height: 13), font: .monospacedSystemFont(ofSize: 8.0, weight: .regular), color: cMuted, alignment: .right)
+                drawText(ctx, Format.percent(p.winRate), rect: CGRect(x: tableRect.minX + 222, y: rowY + 4, width: 48, height: 13), font: .monospacedSystemFont(ofSize: 8.0, weight: .medium), color: cInk, alignment: .right)
+                drawText(ctx, Format.percent(p.breakevenRate), rect: CGRect(x: tableRect.minX + 274, y: rowY + 4, width: 46, height: 13), font: .monospacedSystemFont(ofSize: 8.0, weight: .medium), color: p.breakevens > 0 ? cBlue : cMuted, alignment: .right)
+                drawText(ctx, Format.r(p.averageR), rect: CGRect(x: tableRect.minX + 324, y: rowY + 4, width: 54, height: 13), font: .monospacedSystemFont(ofSize: 8.0, weight: .bold), color: (p.averageR ?? 0) >= 0 ? cMint : cRed, alignment: .right)
+                drawText(ctx, Format.money(p.netPnL, currency: currency), rect: CGRect(x: tableRect.minX + 382, y: rowY + 4, width: 72, height: 13), font: .monospacedSystemFont(ofSize: 8.0, weight: .semibold), color: p.netPnL >= 0 ? cMint : cRed, alignment: .right)
+                drawText(ctx, Format.percent(p.compliance), rect: CGRect(x: tableRect.minX + 458, y: rowY + 4, width: 50, height: 13), font: .monospacedSystemFont(ofSize: 8.0, weight: .regular), color: p.compliance >= 80 ? cMint : cAmber, alignment: .right)
             }
         }
         ctx.restoreGState()
@@ -874,9 +876,9 @@ enum PDFReportService {
             drawText(ctx, t.direction, rect: CGRect(x: tableRect.minX + 140, y: rowY + 3.5, width: 36, height: 12), font: .monospacedSystemFont(ofSize: 7.2, weight: .semibold), color: t.direction == "Long" ? cMint : cRed)
             drawText(ctx, shortSessionLabel(t.session), rect: CGRect(x: tableRect.minX + 178, y: rowY + 3.5, width: 62, height: 12), font: .systemFont(ofSize: 7.4), color: cMuted)
             drawText(ctx, t.setupName, rect: CGRect(x: tableRect.minX + 242, y: rowY + 3.5, width: 114, height: 12), font: .systemFont(ofSize: 7.6), color: cInk)
-            drawText(ctx, Format.r(t.rMultiple), rect: CGRect(x: tableRect.minX + 358, y: rowY + 3.5, width: 44, height: 12), font: .monospacedSystemFont(ofSize: 7.6, weight: .semibold), color: (t.rMultiple ?? 0) >= 0 ? cMint : cRed, alignment: .right)
-            drawText(ctx, Format.money(t.netPnL, currency: request.currency), rect: CGRect(x: tableRect.minX + 404, y: rowY + 3.5, width: 66, height: 12), font: .monospacedSystemFont(ofSize: 7.6, weight: .bold), color: t.netPnL >= 0 ? cMint : cRed, alignment: .right)
-            drawText(ctx, t.compliant ? (t.grade.isEmpty ? "✓" : t.grade) : "İHLAL", rect: CGRect(x: tableRect.minX + 474, y: rowY + 3.5, width: 36, height: 12), font: .monospacedSystemFont(ofSize: 7.2, weight: .bold), color: t.compliant ? cMint : cAmber, alignment: .right)
+            drawText(ctx, t.isBreakevenOutcome ? "BE" : Format.r(t.rMultiple), rect: CGRect(x: tableRect.minX + 358, y: rowY + 3.5, width: 44, height: 12), font: .monospacedSystemFont(ofSize: 7.6, weight: .semibold), color: t.isBreakevenOutcome ? cBlue : ((t.rMultiple ?? 0) >= 0 ? cMint : cRed), alignment: .right)
+            drawText(ctx, Format.money(t.netPnL, currency: request.currency), rect: CGRect(x: tableRect.minX + 404, y: rowY + 3.5, width: 66, height: 12), font: .monospacedSystemFont(ofSize: 7.6, weight: .bold), color: t.isBreakevenOutcome ? cBlue : (t.netPnL >= 0 ? cMint : cRed), alignment: .right)
+            drawText(ctx, t.isBreakevenOutcome ? "BE" : (t.compliant ? (t.grade.isEmpty ? "✓" : t.grade) : "İHLAL"), rect: CGRect(x: tableRect.minX + 474, y: rowY + 3.5, width: 36, height: 12), font: .monospacedSystemFont(ofSize: 7.2, weight: .bold), color: t.isBreakevenOutcome ? cBlue : (t.compliant ? cMint : cAmber), alignment: .right)
         }
         ctx.restoreGState()
         drawRoundedRect(ctx, rect: tableRect, radius: 7, fill: nil, stroke: cCardBorder, lineWidth: 0.75)

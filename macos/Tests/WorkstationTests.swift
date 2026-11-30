@@ -1427,4 +1427,90 @@ final class WorkstationTests: XCTestCase {
         XCTAssertTrue(istSnap.tradingTimeFormatted.hasPrefix("17:00"))
         XCTAssertEqual(istSnap.nyTimeFormatted, "10:00 NY")
     }
+
+    // MARK: - Explicit Breakeven (BE) Entry, ML Autopsy & PDF Report Tests
+
+    @MainActor func testExplicitBreakevenEntryDraftMLAutopsyAndPDFReport() throws {
+        let store = try JournalStore(demo: true)
+        let winsBefore = store.scopedPerformance.wins
+        let lossesBefore = store.scopedPerformance.losses
+        let beBefore = store.scopedPerformance.breakevens
+
+        // 1. Create a new BE trade via TradeDraft outcome controls with realistic broker fees (-$6 net)
+        let draft = TradeDraft(record: nil)
+        draft.record.instrument = "NQ"
+        draft.record.direction = "Long"
+        draft.record.session = "NY AM"
+        draft.record.riskDollars = 250
+        draft.record.fees = 6
+        draft.applyOutcome(.breakeven)
+        XCTAssertTrue(draft.record.isBreakeven)
+        XCTAssertEqual(draft.outcome, .breakeven)
+        XCTAssertEqual(draft.record.rMultiple, 0)
+        XCTAssertEqual(draft.record.grossPnL, 0)
+        XCTAssertEqual(draft.record.netPnL, -6)
+        XCTAssertEqual(draft.record.classification, .breakeven)
+        XCTAssertTrue(draft.save(into: store))
+
+        // Verify BE incremented ONLY breakevens & breakevenRate — NEVER wins or losses!
+        XCTAssertEqual(store.scopedPerformance.wins, winsBefore)
+        XCTAssertEqual(store.scopedPerformance.losses, lossesBefore)
+        XCTAssertEqual(store.scopedPerformance.breakevens, beBefore + 1)
+        let expectedBERate = Double(beBefore + 1) / Double(store.scopedPerformance.count) * 100.0
+        XCTAssertEqual(store.scopedPerformance.breakevenRate, expectedBERate, accuracy: 0.0001)
+
+        // Verify switching outcome to Win / Loss clears isBreakeven flag cleanly
+        draft.applyOutcome(.win)
+        XCTAssertFalse(draft.record.isBreakeven)
+        draft.applyRMultiple(0.0)
+        XCTAssertTrue(draft.record.isBreakeven)
+        draft.applyRMultiple(2.0)
+        XCTAssertFalse(draft.record.isBreakeven)
+
+        // 2. Verify EdgeMLEngine Autopsy & Tilt respect explicit BE
+        let savedBE = try XCTUnwrap(store.scopedTrades.first { $0.id == draft.record.id })
+        let autopsy = EdgeMLEngine.autopsy(for: savedBE, history: store.scopedTrades, calendar: store.preferences.calendar)
+        XCTAssertTrue(autopsy.verdictTitle.contains("Başabaş (BE)"))
+
+        var nonCompliantBE = savedBE
+        nonCompliantBE.followsPlan = false
+        nonCompliantBE.brokenRules = ["Moved stop"]
+        let badBEAutopsy = EdgeMLEngine.autopsy(for: nonCompliantBE, history: store.scopedTrades, calendar: store.preferences.calendar)
+        XCTAssertTrue(badBEAutopsy.verdictTitle.contains("Süreç İhlalli Başabaş (BE)"))
+
+        // 3 consecutive BE trades with commission fees must NOT trigger a loss-streak tilt alarm
+        let baseDate = Date(timeIntervalSince1970: 1_765_000_000)
+        let threeBEs: [TradeRecord] = (0..<3).map { i in
+            var t = TradeRecord()
+            t.date = baseDate.addingTimeInterval(Double(i) * 300)
+            t.exitDate = t.date.addingTimeInterval(120)
+            t.grossPnL = 0; t.fees = 5; t.rMultiple = 0; t.isBreakeven = true
+            return t
+        }
+        let beML = EdgeMLEngine.analyze(threeBEs, calendar: store.preferences.calendar)
+        XCTAssertFalse(beML.tilt.signals.contains { $0.id == "loss-streak" })
+        XCTAssertEqual(beML.tilt.rapidReentryCount, 0)
+
+        // 3. Verify PDF report renders BE rate & BE column cleanly
+        let pdfDoc = try PDFReportService.generateDocument(for: PDFReportService.ReportRequest(
+            title: "BE Doğrulama Raporu",
+            subtitle: "Test",
+            periodLabel: "Kasım 2026",
+            accountName: store.selectedAccount.name,
+            currency: store.accountCurrency,
+            startingBalance: store.selectedAccount.startingBalance,
+            trades: store.scopedTrades,
+            allAccountTrades: store.scopedTrades,
+            calendar: store.preferences.calendar
+        ))
+        let pdfText = (0..<pdfDoc.pageCount).compactMap { pdfDoc.page(at: $0)?.string }.joined(separator: "\n")
+        XCTAssertTrue(pdfText.contains("KAZANMA & BE ORANI"))
+        XCTAssertTrue(pdfText.contains("BE %"))
+
+        // 4. Verify TradeEditorView renders cleanly for a BE trade
+        let host = NSHostingView(rootView: TradeEditorView(record: savedBE).environment(store))
+        host.frame = NSRect(x: 0, y: 0, width: 1060, height: 860)
+        host.layoutSubtreeIfNeeded()
+        XCTAssertGreaterThan(host.fittingSize.height, 400)
+    }
 }

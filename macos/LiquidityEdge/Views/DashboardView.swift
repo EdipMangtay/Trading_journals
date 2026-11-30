@@ -68,17 +68,20 @@ struct DashboardView: View {
                             TerminalMetric(
                                 title: "KAZANMA ORANI",
                                 value: trades.isEmpty ? "—" : Format.percent(p.winRate),
-                                subtitle: {
-                                    guard !trades.isEmpty else { return "" }
-                                    let be = max(0, p.count - p.wins - p.losses)
-                                    return be > 0 ? "\(p.wins)W · \(p.losses)L · \(be)BE" : "\(p.wins)W · \(p.losses)L"
-                                }()
+                                subtitle: trades.isEmpty ? "" : "\(p.wins)W · \(p.losses)L · \(p.breakevens)BE"
                             )
                             if !trades.isEmpty {
-                                miniRatioBar(ratio: p.winRate / 100.0, primary: Palette.mint, secondary: Palette.red.opacity(0.65))
+                                miniOutcomeBar(winRatio: p.winRate / 100.0, beRatio: p.breakevenRate / 100.0)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        kpiDivider
+                        TerminalMetric(
+                            title: "BE ORANI",
+                            value: trades.isEmpty ? "—" : Format.percent(p.breakevenRate),
+                            color: Palette.cyan,
+                            subtitle: trades.isEmpty ? "" : "\(p.breakevens) BE · Hariç WR \(Format.percent(p.decidedWinRate))"
+                        )
                         kpiDivider
                         TerminalMetric(
                             title: "KÂR FAKTÖRÜ",
@@ -259,6 +262,19 @@ struct DashboardView: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(secondary.opacity(0.45))
                 Capsule().fill(primary).frame(width: max(3, geo.size.width * clamped))
+            }
+        }
+        .frame(height: 3)
+        .padding(.top, 2)
+    }
+    private func miniOutcomeBar(winRatio: Double, beRatio: Double) -> some View {
+        let w = min(1, max(0, winRatio))
+        let b = min(1 - w, max(0, beRatio))
+        return GeometryReader { geo in
+            HStack(spacing: 1) {
+                if w > 0 { Capsule().fill(Palette.mint).frame(width: max(3, geo.size.width * w)) }
+                if b > 0 { Capsule().fill(Palette.cyan).frame(width: max(3, geo.size.width * b)) }
+                if (1 - w - b) > 0.001 { Capsule().fill(Palette.red.opacity(0.65)) }
             }
         }
         .frame(height: 3)
@@ -528,8 +544,10 @@ struct MetricsGrid: View {
             MetricCard(title: "Current win streak", value: p.currentWinStreak.description)
             MetricCard(title: "Current loss streak", value: p.currentLossStreak.description)
             MetricCard(title: "Rule compliance", value: Format.percent(p.compliance))
-            MetricCard(title: "Total trades", value: p.count.description)
-            MetricCard(title: "Loss rate", value: Format.percent(p.lossRate))
+            MetricCard(title: "Total trades", value: p.count.description, footnote: "\(p.wins)W · \(p.losses)L · \(p.breakevens)BE")
+            MetricCard(title: "BE rate", value: Format.percent(p.breakevenRate), footnote: "\(p.breakevens) başabaş işlem", color: Palette.cyan)
+            MetricCard(title: "Win rate (excl. BE)", value: p.decidedCount > 0 ? Format.percent(p.decidedWinRate) : "—", footnote: "\(p.wins)W / \(p.decidedCount) kararlı", color: Palette.mint)
+            MetricCard(title: "Loss rate", value: Format.percent(p.lossRate), footnote: "\(p.losses) zararlı işlem", color: Palette.red)
             MetricCard(title: "Recovery factor", value: p.recoveryFactor.map { Format.number($0) } ?? "—")
             MetricCard(title: "Realized payoff ratio", value: p.payoffRatio.map { Format.number($0) } ?? "—")
             MetricCard(title: "Average duration", value: p.averageDuration.map { Format.number($0 / 60, digits: 0) + " dk" } ?? "—")

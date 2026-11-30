@@ -384,7 +384,7 @@ struct EquityChart: View {
 }
 
 enum GroupMetric: String, CaseIterable {
-    case averageR = "Average R", winRate = "Win rate", pnl = "Net PnL", expectancy = "Expectancy", profitFactor = "Profit factor"
+    case averageR = "Average R", winRate = "Win rate", breakevenRate = "BE rate", pnl = "Net PnL", expectancy = "Expectancy", profitFactor = "Profit factor"
 }
 
 struct GroupBarChart: View {
@@ -401,6 +401,7 @@ struct GroupBarChart: View {
         switch metric {
         case .averageR: return performance.averageR
         case .winRate: return performance.winRate
+        case .breakevenRate: return performance.breakevenRate
         case .pnl: return performance.netPnL
         case .expectancy: return performance.expectancy
         case .profitFactor: return performance.profitFactor
@@ -410,13 +411,14 @@ struct GroupBarChart: View {
         switch metric {
         case .averageR: return Format.r(performance.averageR)
         case .winRate: return Format.percent(performance.winRate)
+        case .breakevenRate: return Format.percent(performance.breakevenRate)
         case .pnl: return Format.money(performance.netPnL, currency: store.accountCurrency)
         case .expectancy: return Format.money(performance.expectancy, currency: store.accountCurrency)
         case .profitFactor: return Format.factor(performance)
         }
     }
     private func domain(_ data: [MetricGroup]) -> ClosedRange<Double> {
-        if metric == .winRate { return 0...100 }
+        if metric == .winRate || metric == .breakevenRate { return 0...100 }
         let values = data.compactMap { value($0.performance) }
         let low = min(0, values.min() ?? 0), high = max(0, values.max() ?? 0)
         let padding = max(0.25, (high - low) * 0.28)
@@ -427,7 +429,7 @@ struct GroupBarChart: View {
         let compact = number.formatted(.number.locale(L10n.locale).notation(.compactName).precision(.fractionLength(0...1)))
         switch metric {
         case .averageR: return compact + "R"
-        case .winRate: return compact + "%"
+        case .winRate, .breakevenRate: return compact + "%"
         case .pnl, .expectancy: return compact
         case .profitFactor: return compact + "×"
         }
@@ -444,11 +446,12 @@ struct GroupBarChart: View {
                         if let number = value(group.performance) {
                             let isFocused = hoveredGroupName == group.name
                             let dimmed = hoveredGroupName != nil && !isFocused
+                            let barColor = metric == .breakevenRate ? Palette.cyan : Palette.outcome(number)
                             BarMark(x: .value(L10n.text(metric.rawValue), number), y: .value("Grup", group.name), height: .fixed(isFocused ? 18 : 15))
                                 .foregroundStyle(LinearGradient(
                                     colors: [
-                                        Palette.outcome(number).opacity(isFocused ? 1.0 : dimmed ? 0.38 : 0.94),
-                                        Palette.outcome(number).opacity(isFocused ? 0.72 : dimmed ? 0.2 : 0.52)
+                                        barColor.opacity(isFocused ? 1.0 : dimmed ? 0.38 : 0.94),
+                                        barColor.opacity(isFocused ? 0.72 : dimmed ? 0.2 : 0.52)
                                     ],
                                     startPoint: .trailing,
                                     endPoint: .leading
@@ -457,7 +460,7 @@ struct GroupBarChart: View {
                                 .annotation(position: number < 0 ? .leading : .trailing, spacing: 9, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                                     Text(formatted(group.performance))
                                         .font(.system(size: isFocused ? 11 : 10, weight: isFocused ? .bold : .medium, design: .monospaced))
-                                        .foregroundStyle(isFocused ? Palette.outcome(number) : Palette.ink)
+                                        .foregroundStyle(isFocused ? barColor : Palette.ink)
                                 }
                                 .accessibilityLabel(L10n.text(group.name))
                                 .accessibilityValue("\(formatted(group.performance)), \(group.performance.count) işlem")

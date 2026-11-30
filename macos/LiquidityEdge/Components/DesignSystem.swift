@@ -30,7 +30,7 @@ enum Palette {
     }
     static func outcome(_ number: Double) -> Color { number > 0 ? mint : number < 0 ? red : muted }
     static func classification(_ c: Classification) -> Color {
-        switch c { case .invalidWinner, .invalidLoser: return amber; case .validWinner: return mint; case .validLoser: return blue; case .breakeven: return muted }
+        switch c { case .invalidWinner, .invalidLoser: return amber; case .validWinner: return mint; case .validLoser: return blue; case .breakeven: return cyan }
     }
 }
 

@@ -232,7 +232,7 @@ struct ReviewEditor: View {
                     }
                     Panel(title: "REVIEW SNAPSHOT") {
                         VStack(spacing: 0) {
-                            row("WR / PF / Expectancy", "\(Format.percent(p.winRate)) / \(Format.factor(p)) / \(Format.r(p.averageR))")
+                            row("WR / BE / PF / Expectancy", "\(Format.percent(p.winRate)) / \(Format.percent(p.breakevenRate)) BE / \(Format.factor(p)) / \(Format.r(p.averageR))")
                             row("Best setup", setups.first?.name ?? "—")
                             row("Worst setup", setups.last?.name ?? "—")
                             row("Best trade", best.map { "\($0.instrument) · \(Format.money($0.netPnL, currency: store.accountCurrency))" } ?? "—")

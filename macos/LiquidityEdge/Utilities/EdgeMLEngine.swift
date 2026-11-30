@@ -326,7 +326,7 @@ enum EdgeMLEngine {
             sampleWeights[i] = w
             totalWeight += w
 
-            let win: Double = t.netPnL >= 0.005 ? 1.0 : 0.0
+            let win: Double = t.isWin ? 1.0 : 0.0
             yWin[i] = win
             weightedWinSum += w * win
 
@@ -694,6 +694,7 @@ enum EdgeMLEngine {
                 | (t.qt.enabled ? 2 : 0)
                 | (t.hasSSMT ? 4 : 0)
                 | (t.hasCRT ? 8 : 0)
+                | (t.isBreakeven ? 256 : 0)
                 | (UInt64(min(15, t.brokenRules.count)) << 4)
             fnvMix(&h, flags)
             fnvMixString(&h, t.qt.dailyQuarter)
@@ -864,7 +865,7 @@ enum EdgeMLEngine {
 
         for idx in warmup..<n {
             let t = ordered[idx]
-            let isWin = t.netPnL >= 0.005
+            let isWin = t.isWin
             let y: Double = isWin ? 1.0 : 0.0
             let p = probsBuf[idx]
             if isWin { actualWins += 1 }
@@ -931,7 +932,7 @@ enum EdgeMLEngine {
             var isRapidRevenge = false
             if i > 0 {
                 let prev = ordered[i - 1]
-                if prev.netPnL <= -0.005 {
+                if prev.isLoss {
                     let gap = t.date.timeIntervalSince(prev.exitDate ?? prev.date)
                     if gap >= 0 && gap <= 900 { isRapidRevenge = true }
                 }
@@ -986,8 +987,9 @@ enum EdgeMLEngine {
         }
 
         let rSeries: [Double] = ordered.map { t in
+            if t.isBreakevenOutcome { return 0.0 }
             if let r = t.rMultiple, r.isFinite { return max(-4.0, min(8.0, r)) }
-            return t.netPnL >= 0.005 ? 1.0 : t.netPnL <= -0.005 ? -1.0 : 0.0
+            return t.isWin ? 1.0 : t.isLoss ? -1.0 : 0.0
         }
         let baselineR = rSeries.reduce(0, +) / Double(rSeries.count)
 
@@ -1077,7 +1079,7 @@ enum EdgeMLEngine {
         func add(_ key: String, title: String, subtitle: String, trade: TradeRecord) {
             var b = buckets[key] ?? PatternBucket(title: title, subtitle: subtitle)
             b.count += 1
-            if trade.netPnL >= 0.005 { b.wins += 1 }
+            if trade.isWin { b.wins += 1 }
             if let r = trade.rMultiple, r.isFinite { b.rSum += r; b.rCount += 1 }
             b.netPnL += trade.netPnL
             buckets[key] = b
@@ -1177,7 +1179,7 @@ enum EdgeMLEngine {
 
         var recentLossStreak = 0
         for t in ordered.reversed() {
-            if t.netPnL <= -0.005 { recentLossStreak += 1 } else { break }
+            if t.isLoss { recentLossStreak += 1 } else { break }
         }
         if recentLossStreak >= 3 {
             tiltPoints += 40
@@ -1193,7 +1195,7 @@ enum EdgeMLEngine {
         for i in 1..<ordered.count {
             let prev = ordered[i - 1]
             let curr = ordered[i]
-            if prev.netPnL <= -0.005 {
+            if prev.isLoss {
                 let prevAnchor = prev.exitDate ?? prev.date
                 let gap = curr.date.timeIntervalSince(prevAnchor)
                 if gap >= 0 && gap <= 900 {
@@ -1264,7 +1266,7 @@ enum EdgeMLEngine {
             for w in seenInTrade {
                 var st = map[w] ?? WordStat()
                 st.count += 1
-                if t.netPnL >= 0.005 { st.wins += 1 }
+                if t.isWin { st.wins += 1 }
                 if let r = t.rMultiple, r.isFinite { st.rSum += r; st.rCount += 1 }
                 st.netPnL += t.netPnL
                 map[w] = st
@@ -1323,7 +1325,9 @@ enum EdgeMLEngine {
         if t.compliant {
             notes.correct = "Plana %100 sadık kalındı, \(confSummary) teyidi beklendi ve risk kurallarına uyuldu."
             notes.incorrect = t.emotional.fomo >= 6 ? "FOMO seviyesi (\(Int(t.emotional.fomo))/10) ortalamanın üzerindeydi; giriş öncesi nefes kontrolü yapılmalı." : "Belirgin bir uygulama veya disiplin hatası yapılmadı."
-            if t.netPnL >= 0.005 {
+            if t.isBreakevenOutcome {
+                notes.lesson = "İşlem başabaş (BE) kapatılarak sermaye korundu; stop taşıma zamanlamasının fiyatı boğup boğmadığı grafik üzerinden kontrol edilmeli."
+            } else if t.isWin {
                 notes.lesson = "Sabırla \(setupText) ve \(confSummary) birleşimini beklemek pozitif beklenti (\(t.rMultiple.map { String(format: "%+.2fR", $0) } ?? "Kazanç")) üretti. Bu standart korunmalı."
             } else {
                 notes.lesson = "Kurallara tam uyulan geçerli kurulumda normal olasılık dağılımı kaybı yaşandı; süreç doğru olduğu için kural değiştirilmemeli."
@@ -1528,7 +1532,7 @@ enum EdgeMLEngine {
         let ordered = AnalyticsEngine.ordered(history)
         if let idx = ordered.firstIndex(where: { $0.id == trade.id }), idx > 0 {
             let prev = ordered[idx - 1]
-            if prev.netPnL <= -0.005 {
+            if prev.isLoss {
                 let prevExit = prev.exitDate ?? prev.date
                 let gap = trade.date.timeIntervalSince(prevExit)
                 if gap >= 0 && gap <= 900 {
@@ -1557,13 +1561,24 @@ enum EdgeMLEngine {
         let edgeAlignmentPercent = max(10, min(99, Int(alignScore.rounded())))
         let executionGrade: String = edgeAlignmentPercent >= 82 ? "S+" : edgeAlignmentPercent >= 70 ? "A" : edgeAlignmentPercent >= 56 ? "B" : edgeAlignmentPercent >= 42 ? "C" : "D"
 
-        let isWin = trade.netPnL >= 0.005
-        let isLoss = trade.netPnL <= -0.005
+        let isWin = trade.isWin
+        let isLoss = trade.isLoss
+        let isBE = trade.isBreakevenOutcome
         let tone: AutopsyTone
         let verdictTitle: String
         let prescription: String
 
-        if isWin && trade.compliant && prediction.edgeScore >= 55 {
+        if isBE {
+            if trade.compliant {
+                tone = .neutral
+                verdictTitle = "Disiplinli Başabaş (BE) Risk Koruması"
+                prescription = "İşlem BE kapandı (Win/Loss sayılmaz). Stop'un BE'ye çekilme zamanlamasının erken olup olmadığını hedefe ulaşan benzer kurulumlarla karşılaştır."
+            } else {
+                tone = .warning
+                verdictTitle = "Süreç İhlalli Başabaş (BE)"
+                prescription = "Sermaye korundu ancak plandan sapma var; bir sonraki işlemde giriş/yönetim kurallarına sadık kal."
+            }
+        } else if isWin && trade.compliant && prediction.edgeScore >= 55 {
             tone = .optimal
             verdictTitle = "Yüksek Edge & Disiplinli Kazanç"
             prescription = "Bu kurulum ve uygulama standardını koru; en yüksek beklentili kombinasyonlarından biri."
