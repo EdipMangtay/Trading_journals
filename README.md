@@ -1,0 +1,57 @@
+# LIQUIDITY EDGE — Masaüstü İşlem Günlüğü (Windows & macOS · v6.4.2)
+
+**Edip Mangtay tarafından geliştirilmiştir.**
+
+**Windows 10/11 (64-bit)** ve **macOS 14+ (Apple Silicon & Intel)** için geliştirilmiş profesyonel, %100 çevrimdışı (offline) işlem günlüğü, cihaz içi AI/ML analiz motoru ve kantitatif performans çalışma istasyonu.
+
+---
+
+## İndir — Doğrudan Kurulum Bağlantıları
+
+### Windows (Windows 10 / 11 — 64-bit)
+
+| Kurulum Paketi | Doğrudan İndirme Bağlantısı | Kurulum Şekli |
+| --- | --- | --- |
+| **Windows Kurulum Sihirbazı (Önerilen)** | [Liquidity-Edge-Windows-x64-Setup.exe İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.4.2/Liquidity-Edge-Windows-x64-Setup.exe) | Çift tıklayın; Masaüstü ve Başlat Menüsü kısayollarıyla hızlı kurulum yapar |
+| **Windows Taşınabilir Paket (Portable)** | [Liquidity-Edge-Windows-x64-Portable.zip İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.4.2/Liquidity-Edge-Windows-x64-Portable.zip) | ZIP'i klasöre çıkarın ve `Liquidity Edge.exe` dosyasına çift tıklayarak kurulumsuz çalıştırın |
+
+### macOS (macOS 14+ — Universal Apple Silicon & Intel)
+
+| Kurulum Paketi | Doğrudan İndirme Bağlantısı | Kurulum Şekli |
+| --- | --- | --- |
+| **macOS DMG (Önerilen)** | [Liquidity-Edge-macOS-Universal.dmg İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.4.2/Liquidity-Edge-macOS-Universal.dmg) | Açın ve **Liquidity Edge.app** uygulamasını **Applications (Uygulamalar)** klasörüne sürükleyin |
+| **macOS PKG Yükleyici** | [Liquidity-Edge-macOS-Universal.pkg İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.4.2/Liquidity-Edge-macOS-Universal.pkg) | Çift tıklayın ve standart Apple Kurulum Sihirbazı ile `/Applications` içine kurun |
+
+Tüm kurulum dosyaları ve SHA-256 doğrulama özetleri için [GitHub Releases](https://github.com/EdipMangtay/Trading_journals/releases/latest) sayfasını kullanabilirsiniz.
+
+---
+
+### İlk Açılış Güvenlik Notu
+
+- **Windows (SmartScreen):** İlk açılışta *"Windows bilgisayarınızı korudu"* ekranı çıkarsa **Ek bilgi (More info) → Yine de çalıştır (Run anyway)** seçeneğiyle güvenle başlatabilirsiniz.
+- **macOS (Gatekeeper):** İlk açılışta güvenlik onayı isterse **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** adımını kullanabilir veya Terminal'de şu komutu çalıştırabilirsiniz:
+  ```bash
+  xattr -cr "/Applications/Liquidity Edge.app"
+  ```
+
+Yeni kurulumlar tertemiz, boş bir günlükle açılır; hiçbir demo veri gerçek günlüğünüze karışmaz. Tüm verileriniz ve ekran görüntüleriniz yalnızca kendi bilgisayarınızda, %100 çevrimdışı olarak saklanır.
+
+![Liquidity Edge Dashboard](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.4.2/dashboard-preview.png)
+
+---
+
+## Öne Çıkan Özellikler
+
+- **Windows & macOS Birebir Deneyim:** Her iki işletim sisteminde aynı karanlık terminal arayüzü, kısayollar (`Ctrl/⌘+K`, `Ctrl/⌘+N`) ve tam özellik seti.
+- **Performans Masası:** İnteraktif sermaye eğrisi, süreç/disiplin rayı, canlı bakiye/seri telemetrisi ve özelleştirilebilir görünüm.
+- **Özel Başabaş (`BE`) İzolasyonu:** Tek tıkla **Kazanç / Başabaş (BE) / Zarar** seçici; ayrı `BE Oranı` ve `BE Hariç Kazanma Oranı` takibi.
+- **Cihaz İçi AI & ML Motoru:** Walk-Forward ROC-AUC doğrulaması, CUSUM/EWMA piyasa rejimi ve risk çarpanı, işlem otopsisi, Quarter-Kelly risk planlayıcı ve **AI İşlem Koçu**.
+- **Canlı Killzone & Çeyreklik Faz Asistanı:** macOS üst menü çubuğu ve Windows Sistem Tepsisi asistanıyla arka planda dahi canlı Killzone geri sayımı ve hızlı plan notu.
+- **Çoklu Hesap & Prop Firm Risk Merkezi:** Personal, Evaluation ve Funded hesaplar; statik ve gün sonu (EOD) trailing drawdown, günlük kayıp limiti ve kural ihlali takibi.
+- **Strateji Araştırma Laboratuvarı & Kantitatif Analiz:** QT, MMXM, PO3, SSMT, TSMO ve CRT modelleri için çapraz matrisler, A/B kohort karşılaştırmaları ve Monte Carlo simülasyonları.
+- **Tek Tıkla Kurumsal PDF Karnesi:** Vektörel sermaye eğrisi, Disiplin Notu (`S+`–`D`), AI Rejim telemetrisi ve kural ihlali maliyetiyle A4 PDF rapor dışa aktarımı.
+- **Tam Çevrimdışı Gizlilik:** Bulut yok, hesap zorunluluğu yok; CSV/JSON yedekleme ve otomatik yerel kurtarma kopyaları.
+
+---
+
+© 2026 Edip Mangtay — **Edip Mangtay tarafından geliştirilmiştir.**
