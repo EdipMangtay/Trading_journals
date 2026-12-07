@@ -54,4 +54,13 @@ Yeni kurulumlar tertemiz, boş bir günlükle açılır; hiçbir demo veri gerç
 
 ---
 
+## Gizlilik Politikası & Destek (Privacy Policy & Support)
+
+- **Veri Toplama Yok (%100 Çevrimdışı):** Liquidity Edge hiçbir kişisel veri, analitik, telemetri, konum veya kullanım bilgisi toplamaz, saklamaz ve üçüncü taraflarla paylaşmaz. Uygulama internet bağlantısı, bulut hesabı veya oturum açma gerektirmez; tüm işlem kayıtlarınız, notlarınız ve ekran görüntüleriniz yalnızca kendi cihazınızda yerel olarak saklanır.
+- **Yasal Bilgilendirme:** Liquidity Edge yalnızca kişisel işlem günlüğü ve geçmiş veri analizi aracıdır; yatırım tavsiyesi, portföy yönetimi veya aracılık hizmeti sunmaz.
+- **Privacy Policy (English):** Liquidity Edge operates 100% offline and collects zero personal data, analytics, tracking, or diagnostics. No account or cloud service is used; all journal records and screenshots remain strictly on the user's local device. Liquidity Edge is a personal trade journaling tool and does not provide financial or investment advice.
+- **Destek / Support:** Destek ve geri bildirim için [GitHub Issues](https://github.com/EdipMangtay/Trading_journals/issues) sayfasını kullanabilirsiniz.
+
+---
+
 © 2026 Edip Mangtay — **Edip Mangtay tarafından geliştirilmiştir.**
