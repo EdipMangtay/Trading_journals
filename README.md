@@ -1,4 +1,4 @@
-# LIQUIDITY EDGE — Masaüstü İşlem Günlüğü (Windows & macOS · v6.5.0)
+# LIQUIDITY EDGE — Masaüstü İşlem Günlüğü (Windows & macOS · v6.5.1)
 
 **Edip Mangtay tarafından geliştirilmiştir.**
 
@@ -12,15 +12,15 @@
 
 | Kurulum Paketi | Doğrudan İndirme Bağlantısı | Kurulum Şekli |
 | --- | --- | --- |
-| **Windows Kurulum Sihirbazı (Önerilen)** | [Liquidity-Edge-Windows-x64-Setup.exe İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.0/Liquidity-Edge-Windows-x64-Setup.exe) | Çift tıklayın; Masaüstü ve Başlat Menüsü kısayollarıyla hızlı kurulum yapar |
-| **Windows Taşınabilir Paket (Portable)** | [Liquidity-Edge-Windows-x64-Portable.zip İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.0/Liquidity-Edge-Windows-x64-Portable.zip) | ZIP'i klasöre çıkarın ve `Liquidity Edge.exe` dosyasına çift tıklayarak kurulumsuz çalıştırın |
+| **Windows Kurulum Sihirbazı (Önerilen)** | [Liquidity-Edge-Windows-x64-Setup.exe İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.1/Liquidity-Edge-Windows-x64-Setup.exe) | Çift tıklayın; Masaüstü ve Başlat Menüsü kısayollarıyla hızlı kurulum yapar |
+| **Windows Taşınabilir Paket (Portable)** | [Liquidity-Edge-Windows-x64-Portable.zip İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.1/Liquidity-Edge-Windows-x64-Portable.zip) | ZIP'i klasöre çıkarın ve `Liquidity Edge.exe` dosyasına çift tıklayarak kurulumsuz çalıştırın |
 
 ### macOS (macOS 14+ — Universal Apple Silicon & Intel)
 
 | Kurulum Paketi | Doğrudan İndirme Bağlantısı | Kurulum Şekli |
 | --- | --- | --- |
-| **macOS DMG (Önerilen)** | [Liquidity-Edge-macOS-Universal.dmg İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.0/Liquidity-Edge-macOS-Universal.dmg) | Açın ve **Liquidity Edge.app** uygulamasını **Applications (Uygulamalar)** klasörüne sürükleyin |
-| **macOS PKG Yükleyici** | [Liquidity-Edge-macOS-Universal.pkg İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.0/Liquidity-Edge-macOS-Universal.pkg) | Çift tıklayın ve standart Apple Kurulum Sihirbazı ile `/Applications` içine kurun |
+| **macOS DMG (Önerilen)** | [Liquidity-Edge-macOS-Universal.dmg İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.1/Liquidity-Edge-macOS-Universal.dmg) | Açın ve **Liquidity Edge.app** uygulamasını **Applications (Uygulamalar)** klasörüne sürükleyin |
+| **macOS PKG Yükleyici** | [Liquidity-Edge-macOS-Universal.pkg İndir](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.1/Liquidity-Edge-macOS-Universal.pkg) | Çift tıklayın ve standart Apple Kurulum Sihirbazı ile `/Applications` içine kurun |
 
 Tüm kurulum dosyaları ve SHA-256 doğrulama özetleri için [GitHub Releases](https://github.com/EdipMangtay/Trading_journals/releases/latest) sayfasını kullanabilirsiniz.
 
@@ -36,13 +36,13 @@ Tüm kurulum dosyaları ve SHA-256 doğrulama özetleri için [GitHub Releases](
 
 Yeni kurulumlar tertemiz, boş bir günlükle açılır; hiçbir demo veri gerçek günlüğünüze karışmaz. Tüm verileriniz ve ekran görüntüleriniz yalnızca kendi bilgisayarınızda, %100 çevrimdışı olarak saklanır.
 
-![Liquidity Edge Dashboard](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.0/dashboard-preview.png)
+![Liquidity Edge Dashboard](https://github.com/EdipMangtay/Trading_journals/releases/download/v6.5.1/dashboard-preview.png)
 
 ---
 
 ## Öne Çıkan Özellikler
 
-- **Windows & macOS Birebir Deneyim:** Her iki işletim sisteminde aynı karanlık terminal arayüzü, kısayollar (`Ctrl/⌘+K`, `Ctrl/⌘+N`) ve tam özellik seti.
+- **Windows & macOS Birebir Deneyim (`v6.5.1`):** Her iki işletim sisteminde aynı karanlık terminal arayüzü, yüksek DPI dizüstü ölçekleme uyumu, uyarlanabilir üst çubuk, akışkan KPI şeritleri, ezilmeyen modal formlar, kısayollar (`Ctrl/⌘+K`, `Ctrl/⌘+N`) ve tam özellik seti.
 - **Performans Masası:** İnteraktif sermaye eğrisi, süreç/disiplin rayı, canlı bakiye/seri telemetrisi ve özelleştirilebilir görünüm.
 - **Özel Başabaş (`BE`) İzolasyonu:** Tek tıkla **Kazanç / Başabaş (BE) / Zarar** seçici; ayrı `BE Oranı` ve `BE Hariç Kazanma Oranı` takibi.
 - **Cihaz İçi AI & Erken Uyarı Radarı (`Analizler`):** CUSUM/EWMA rejim kayması, disiplin bozulması, psikolojik tilt, Markov 5 ardışık kayıp olasılığı, öğrenilmiş L2/Bayes faktör sürücüleri ve **Mevcut vs AI Filtreli vs %100 Plan Uyumlu** interaktif Monte Carlo projeksiyonları.
